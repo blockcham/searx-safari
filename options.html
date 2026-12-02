@@ -37,6 +37,20 @@
       font-weight: 500;
       margin-bottom: 6px;
     }
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 1rem;
+      border: 1px solid #444;
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
     input[type="url"] {
       width: 100%;
       padding: 10px 12px;
@@ -107,9 +121,21 @@
   <h1>SearX for Safari</h1>
   <p class="sub">Redirect URL bar searches to your SearX instance.</p>
 
-  <label for="searx-url">SearX instance URL</label>
-  <input type="url" id="searx-url" placeholder="https://searx.example.com or http://192.168.1.100:8080" />
-  <p class="hint">Use your self-hosted URL (e.g. http://192.168.1.100:8080) or any public SearX instance. No trailing slash needed.</p>
+  <label for="searx-instance-select">SearX instance</label>
+  <select id="searx-instance-select">
+    <option value="custom">Custom URL</option>
+    <option value="https://searx.be">searx.be</option>
+    <option value="https://searx.space">searx.space</option>
+    <option value="https://search.onions.ws">search.onions.ws</option>
+  </select>
+  <p class="hint">Pick a public instance, or choose “Custom URL” to use your own (including a local one).</p>
+
+  <div id="custom-url-container" style="margin-top: 16px;">
+    <label for="searx-url">Custom URL</label>
+    <input type="url" id="searx-url" placeholder="https://searx.example.com or http://192.168.1.100:8080" />
+    <p class="hint">Use your self-hosted URL (e.g. http://192.168.1.100:8080) or any public SearX instance. No trailing slash needed.</p>
+  </div>
+
   <div id="message" class="message" role="status" aria-live="polite" style="display: none;"></div>
   <button type="button" id="save">Save</button>
 

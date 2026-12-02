@@ -20,9 +20,11 @@ Safari does not let extensions replace the default search engine. This extension
 
 1. Install the extension (see [Build & install](#build--install)).
 2. Open **Safari → Settings/Preferences → Extensions → SearX for Safari → Extension Settings** (or right‑click the extension and choose Options).
-3. Enter your **SearX instance URL**, e.g.:
-   - Local: `http://192.168.1.100:8080` or `http://searx.local:8080`
-   - Public: `https://search.example.com`
+3. Choose your **SearX instance**:
+   - **Public instance** – pick one from the dropdown (e.g. `searx.be`, `searx.space`, `search.onions.ws`). No setup needed.
+   - **Custom URL** – enter your own instance, e.g.:
+     - Local: `http://192.168.1.100:8080` or `http://searx.local:8080`
+     - Public: `https://search.example.com`
 4. Optionally enable/disable which search engines get redirected (Google, DuckDuckGo, Ecosia, Bing, Yahoo).
 5. Click **Save**.
 

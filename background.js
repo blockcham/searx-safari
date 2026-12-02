@@ -3,15 +3,13 @@
  * Listens for navigations to supported search engines and redirects to the user's SearX instance.
  */
 
-const SEARCH_ENGINE_FILTERS = {
-  url: [
-    { hostContains: "google.", pathContains: "search" },
-    { hostContains: "duckduckgo.com" },
-    { hostContains: "ecosia.org", pathContains: "search" },
-    { hostContains: "bing.com", pathContains: "search" },
-    { hostContains: "yahoo.com", pathContains: "search" },
-  ],
-};
+const SEARCH_ENGINES = [
+  { id: "google", host: /(^|\.)google\.[a-z.]+$/, path: /^\/search/i },
+  { id: "duckduckgo", host: /(^|\.)duckduckgo\.com$/, path: /^\// },
+  { id: "ecosia", host: /(^|\.)ecosia\.(org|com)$/, path: /^\/search/i },
+  { id: "bing", host: /(^|\.)bing\.com$/, path: /^\/search/i },
+  { id: "yahoo", host: /(^|\.)yahoo\.[a-z.]+$/, path: /^\/search/i },
+];
 
 const QUERY_PARAM_NAMES = ["q", "query", "p"];
 
@@ -40,8 +38,28 @@ function normalizeSearxBaseUrl(url) {
   }
 }
 
+function matchSearchEngine(urlString) {
+  let url;
+  try {
+    url = new URL(urlString);
+  } catch (_) {
+    return null;
+  }
+  const host = url.hostname.toLowerCase();
+  const path = url.pathname || "/";
+  for (const engine of SEARCH_ENGINES) {
+    if (engine.host.test(host) && engine.path.test(path)) {
+      return engine.id;
+    }
+  }
+  return null;
+}
+
 function handleBeforeNavigate(details) {
   if (details.frameId !== 0) return;
+
+  const engineId = matchSearchEngine(details.url);
+  if (!engineId) return;
 
   const query = getQueryFromUrl(details.url);
   if (!query) return;
@@ -55,14 +73,7 @@ function handleBeforeNavigate(details) {
 
     const redirectEngines = stored.redirectEngines;
     if (redirectEngines && typeof redirectEngines === "object") {
-      const url = details.url.toLowerCase();
-      const shouldRedirect =
-        (url.includes("google") && redirectEngines.google !== false) ||
-        (url.includes("duckduckgo") && redirectEngines.duckduckgo !== false) ||
-        (url.includes("ecosia") && redirectEngines.ecosia !== false) ||
-        (url.includes("bing") && redirectEngines.bing !== false) ||
-        (url.includes("yahoo") && redirectEngines.yahoo !== false);
-      if (!shouldRedirect) return;
+      if (redirectEngines[engineId] === false) return;
     }
 
     const searxSearchUrl =
@@ -73,7 +84,4 @@ function handleBeforeNavigate(details) {
 }
 
 const api = typeof browser !== "undefined" ? browser : chrome;
-api.webNavigation.onBeforeNavigate.addListener(
-  handleBeforeNavigate,
-  SEARCH_ENGINE_FILTERS
-);
+api.webNavigation.onBeforeNavigate.addListener(handleBeforeNavigate);

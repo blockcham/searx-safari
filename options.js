@@ -6,6 +6,8 @@
 const api = typeof browser !== "undefined" ? browser : chrome;
 
 const input = document.getElementById("searx-url");
+const select = document.getElementById("searx-instance-select");
+const customContainer = document.getElementById("custom-url-container");
 const saveBtn = document.getElementById("save");
 const messageEl = document.getElementById("message");
 
@@ -19,6 +21,14 @@ function showMessage(text, type) {
 
 function hideMessage() {
   messageEl.style.display = "none";
+}
+
+function updateCustomInputVisibility() {
+  if (select.value === "custom") {
+    customContainer.style.display = "block";
+  } else {
+    customContainer.style.display = "none";
+  }
 }
 
 function isValidBaseUrl(value) {
@@ -35,7 +45,23 @@ function isValidBaseUrl(value) {
 
 function load() {
   api.storage.sync.get(["searxBaseUrl", "redirectEngines"], (stored) => {
-    input.value = stored.searxBaseUrl || "";
+    const storedBaseUrl = stored.searxBaseUrl || "";
+    
+    let selectedValue = "custom";
+    for (const option of select.options) {
+      if (option.value !== "custom" && option.value === storedBaseUrl) {
+        selectedValue = option.value;
+        break;
+      }
+    }
+    
+    select.value = selectedValue;
+    updateCustomInputVisibility();
+    
+    if (selectedValue === "custom") {
+      input.value = storedBaseUrl;
+    }
+
     const engines = stored.redirectEngines || {};
     engineIds.forEach((id) => {
       const el = document.getElementById("eng-" + id);
@@ -45,20 +71,30 @@ function load() {
 }
 
 function save() {
-  const value = input.value.trim();
+  let value = "";
+  if (select.value === "custom") {
+    value = input.value.trim();
+  } else {
+    value = select.value;
+  }
+
   input.classList.remove("invalid");
 
   if (!value) {
-    showMessage("Please enter your SearX instance URL.", "error");
-    input.classList.add("invalid");
-    input.focus();
+    showMessage("Please enter or select a SearX instance URL.", "error");
+    if (select.value === "custom") {
+      input.classList.add("invalid");
+      input.focus();
+    }
     return;
   }
 
   if (!isValidBaseUrl(value)) {
     showMessage("Please enter a valid URL (e.g. https://searx.example.com or http://192.168.1.100:8080).", "error");
-    input.classList.add("invalid");
-    input.focus();
+    if (select.value === "custom") {
+      input.classList.add("invalid");
+      input.focus();
+    }
     return;
   }
 
@@ -73,11 +109,18 @@ function save() {
     { searxBaseUrl: baseUrl, redirectEngines },
     () => {
       showMessage("Settings saved. Searches will redirect to " + baseUrl, "success");
-      input.value = baseUrl;
+      if (select.value === "custom") {
+        input.value = baseUrl;
+      }
       setTimeout(hideMessage, 4000);
     }
   );
 }
+
+select.addEventListener("change", () => {
+  updateCustomInputVisibility();
+  hideMessage();
+});
 
 saveBtn.addEventListener("click", save);
 input.addEventListener("input", () => input.classList.remove("invalid"));
