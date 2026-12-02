@@ -70,6 +70,7 @@
       color: #888;
       margin-top: 6px;
     }
+    .hint a { color: var(--accent); }
     .message {
       font-size: 0.9rem;
       margin-top: 10px;
@@ -124,11 +125,12 @@
   <label for="searx-instance-select">SearX instance</label>
   <select id="searx-instance-select">
     <option value="custom">Custom URL</option>
+    <option value="https://searx.ro">searx.ro (Operack)</option>
+    <option value="https://opnxng.com">opnxng.com</option>
+    <option value="https://search.sapti.me">search.sapti.me</option>
     <option value="https://searx.be">searx.be</option>
-    <option value="https://searx.space">searx.space</option>
-    <option value="https://search.onions.ws">search.onions.ws</option>
   </select>
-  <p class="hint">Pick a public instance, or choose “Custom URL” to use your own (including a local one).</p>
+  <p class="hint">Public instances are community-run and may change. See <a href="https://searx.space" target="_blank" rel="noreferrer">searx.space</a> for the full list, or choose “Custom URL” for your own (including a local one).</p>
 
   <div id="custom-url-container" style="margin-top: 16px;">
     <label for="searx-url">Custom URL</label>

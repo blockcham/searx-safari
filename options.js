@@ -54,7 +54,15 @@ function load() {
         break;
       }
     }
-    
+
+    // New users with no saved URL: default to the first public instance.
+    if (!storedBaseUrl) {
+      const firstPublic = Array.from(select.options).find(
+        (option) => option.value !== "custom"
+      );
+      if (firstPublic) selectedValue = firstPublic.value;
+    }
+
     select.value = selectedValue;
     updateCustomInputVisibility();
     
